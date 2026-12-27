@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>习惯热力图 · Habit Heatmap Studio — 把坚持画成一片星图</title>
+<meta name="description" content="免费免注册的习惯打卡热力图工具：多习惯管理、52周热力图、连续打卡统计、数据导入导出，纯本地运行、离线可用。">
+<meta name="keywords" content="习惯打卡,热力图,自律,连续打卡,habit tracker">
+<meta property="og:title" content="习惯热力图 · Habit Heatmap Studio">
+<meta property="og:description" content="把坚持画成一片星图：多习惯打卡、热力图与连续天数统计，离线可用。">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#0f1420;--card:#182034;--card2:#1e2942;--text:#eef2ff;--muted:#9aa8c7;--line:#2a3757;--accent:#6ee7a0;--danger:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24365f 0,transparent 60%),var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 56px}
+header h1{font-size:clamp(28px,5vw,44px);margin:0 0 6px}header p{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:10px 14px}
+input[type=color]{padding:4px;width:52px;height:44px;cursor:pointer}
+button{cursor:pointer}button:hover{filter:brightness(1.15)}
+.btn-primary{background:var(--accent);color:#0b2013;border-color:transparent;font-weight:700}
+.btn-danger{color:var(--danger)} .grow{flex:1;min-width:180px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border-radius:999px;padding:8px 16px}.tab.active{background:var(--text);color:#101828;font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card2);border-radius:14px;padding:14px}.stat b{font-size:28px;display:block}.stat span{color:var(--muted);font-size:13px}
+.heat-scroll{overflow-x:auto;padding-bottom:8px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;width:max-content}
+.cell{width:14px;height:14px;border-radius:3px;background:#26314e;cursor:pointer;border:0;padding:0}
+.cell:hover{outline:2px solid #fff6}.cell.future{opacity:.25;cursor:default}
+.legend{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;margin-top:10px;flex-wrap:wrap}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.months{display:flex;gap:0;color:var(--muted);font-size:12px;margin-bottom:6px;width:max-content}
+.months span{width:17px;flex:none}
+.muted{color:var(--muted);font-size:14px} .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#101828;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1} footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media(max-width:560px){.card{padding:16px}input,button{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🌱 习惯热力图</h1>
+<p>把坚持画成一片星图。点任意一天即可打卡 / 取消，数据只存在你的浏览器里，免注册、离线可用。</p>
+</header>
+
+<section class="card" aria-label="新建习惯">
+<div class="row">
+<input id="habitName" class="grow" maxlength="24" placeholder="新习惯名称，如：晨跑、背单词、早睡" aria-label="习惯名称">
+<input id="habitColor" type="color" value="#6ee7a0" aria-label="习惯颜色">
+<button id="addBtn" class="btn-primary">＋ 添加习惯</button>
+<button id="demoBtn">载入演示数据</button>
+</div>
+<p class="muted">演示数据为虚构模拟，仅用于预览效果，可随时清空。</p>
+</section>
+
+<section class="card" aria-label="打卡热力图">
+<div id="tabs" class="tabs"></div>
+<div id="empty" class="muted">还没有习惯。先在上方添加一个，或载入演示数据看看效果。</div>
+<div id="panel" hidden>
+<div class="row">
+<button id="todayBtn" class="btn-primary">✓ 今天打卡</button>
+<label class="muted">指定日期 <input id="datePick" type="date"></label>
+<button id="pickBtn">切换该日</button>
+<button id="delBtn" class="btn-danger">删除此习惯</button>
+</div>
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>累计打卡（天）</span></div>
+<div class="stat"><b id="sStreak">0</b><span>当前连续（天）</span></div>
+<div class="stat"><b id="sLongest">0</b><span>最长连续（天）</span></div>
+<div class="stat"><b id="sRate">0%</b><span>近 30 天完成率</span></div>
+<div class="stat"><b id="sMonth">0</b><span>本月打卡（天）</span></div>
+</div>
+<div class="heat-scroll"><div id="months" class="months"></div><div id="heat" class="heat" role="grid" aria-label="过去52周打卡热力图"></div></div>
+<div class="legend">少 <i style="background:#26314e"></i><i id="lg1"></i><i id="lg2"></i><i id="lg3"></i> 多（颜色越亮＝连续越久）· 点击格子切换打卡</div>
+</div>
+</section>
+
+<section class="card" aria-label="数据管理">
+<div class="row">
+<button id="exportBtn">⬇ 导出 JSON 备份</button>
+<label>⬆ 导入备份 <input id="importFile" type="file" accept="application/json" style="max-width:220px"></label>
+<button id="clearBtn" class="btn-danger">清空全部数据</button>
+</div>
+<p class="muted">数据保存在浏览器 localStorage，不会上传到任何服务器。换设备前请先导出备份。</p>
+</section>
+<footer>习惯热力图 · Habit Heatmap Studio · 原创开源作品（MIT）· 演示数据均为虚构模拟</footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY="habit-heatmap-studio-v1";
+const $=id=>document.getElementById(id);
+let state=load(), currentId=state.habits[0]?.id||null;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.habits))return s;}catch(e){}return{habits:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parse(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c);}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function current(){return state.habits.find(h=>h.id===currentId)||null;}
+function shade(hex,level){ // level 0..3 -> mix with dark bg
+  const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,f=[.35,.55,.8,1][level];
+  return `rgb(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)})`;
+}
+function streakEndingAt(set,dateStr){let n=0,d=parse(dateStr);while(set.has(fmt(d))){n++;d=addDays(d,-1);}return n;}
+
+function render(){
+  const tabs=$("tabs");tabs.innerHTML="";
+  state.habits.forEach(h=>{
+    const b=document.createElement("button");b.className="tab"+(h.id===currentId?" active":"");
+    b.innerHTML=`<span class="dot" style="background:${h.color}"></span>`;
+    b.append(document.createTextNode(h.name));
+    b.onclick=()=>{currentId=h.id;render();};tabs.append(b);
+  });
+  const h=current();
+  $("empty").hidden=!!h;$("panel").hidden=!h;
+  if(!h)return;
+  const set=new Set(h.days),today=new Date();today.setHours(0,0,0,0);
+  // stats
+  let longest=0;h.days.slice().sort().forEach(d=>{longest=Math.max(longest,streakEndingAt(set,d));});
+  const streak=set.has(fmt(today))?streakEndingAt(set,fmt(today)):streakEndingAt(set,fmt(addDays(today,-1)));
+  let last30=0;for(let i=0;i<30;i++)if(set.has(fmt(addDays(today,-i))))last30++;
+  $("sTotal").textContent=h.days.length;
+  $("sStreak").textContent=streak;
+  $("sLongest").textContent=longest;
+  $("sRate").textContent=Math.round(last30/30*100)+"%";
+  $("sMonth").textContent=h.days.filter(d=>d.startsWith(fmt(today).slice(0,7))).length;
+  $("todayBtn").textContent=set.has(fmt(today))?"✓ 今天已打卡（点击取消）":"✓ 今天打卡";
+  $("datePick").value=fmt(today);$("datePick").max=fmt(today);
+  ["lg1","lg2","lg3"].forEach((id,i)=>$(id).style.background=shade(h.color,i+1));
+  // heatmap: 52 weeks ending this week (columns = weeks, rows = Sun..Sat)
+  const end=addDays(today,6-today.getDay()), start=addDays(end,-(52*7-1));
+  const heat=$("heat"),months=$("months");heat.innerHTML="";months.innerHTML="";
+  let lastMonth=-1;
+  for(let w=0;w<52;w++){
+    const first=addDays(start,w*7),m=document.createElement("span");
+    if(first.getMonth()!==lastMonth){m.textContent=(first.getMonth()+1)+"月";lastMonth=first.getMonth();}
+    months.append(m);
+    for(let r=0;r<7;r++){
+      const d=addDays(start,w*7+r),ds=fmt(d),cell=document.createElement("button");
+      cell.className="cell"+(d>today?" future":"");
+      const done=set.has(ds);
+      if(done)cell.style.background=shade(h.color,Math.min(3,Math.floor((streakEndingAt(set,ds)-1)/3)));
+      cell.title=ds+(done?" · 已打卡":" · 未打卡");
+      cell.setAttribute("aria-label",cell.title);
+      if(d<=today)cell.onclick=()=>toggle(ds);
+      heat.append(cell);
+    }
+  }
+  document.querySelector(".heat-scroll").scrollLeft=1e6;
+}
+function toggle(ds){
+  const h=current();if(!h)return;
+  const i=h.days.indexOf(ds);
+  if(i>=0){h.days.splice(i,1);toast("已取消 "+ds+" 的打卡");}
+  else{h.days.push(ds);h.days.sort();toast("🎉 "+ds+" 打卡成功");}
+  save();render();
+}
+$("addBtn").onclick=()=>{
+  const name=$("habitName").value.trim();
+  if(!name)return toast("先写个习惯名称吧");
+  if(state.habits.some(h=>h.name===name))return toast("已有同名习惯");
+  const h={id:Date.now().toString(36),name,color:$("habitColor").value,days:[]};
+  state.habits.push(h);currentId=h.id;$("habitName").value="";save();render();toast("已添加「"+name+"」");
+};
+$("habitName").addEventListener("keydown",e=>{if(e.key==="Enter")$("addBtn").click();});
+$("todayBtn").onclick=()=>toggle(fmt(new Date()));
+$("pickBtn").onclick=()=>{const v=$("datePick").value;if(v&&parse(v)<=new Date())toggle(v);else toast("请选择今天或之前的日期");};
+$("delBtn").onclick=()=>{const h=current();if(h&&confirm("删除习惯「"+h.name+"」及其全部记录？")){state.habits=state.habits.filter(x=>x.id!==h.id);currentId=state.habits[0]?.id||null;save();render();toast("已删除");}};
+$("clearBtn").onclick=()=>{if(confirm("清空全部习惯与记录？此操作不可恢复。")){state={habits:[]};currentId=null;save();render();toast("已清空");}};
+$("demoBtn").onclick=()=>{
+  // 虚构模拟数据：用确定性伪随机生成过去约 300 天的打卡
+  const today=new Date();today.setHours(0,0,0,0);
+  const mk=(name,color,seed,p)=>{const days=[];let s=seed;
+    for(let i=300;i>=0;i--){s=(s*1103515245+12345)%2147483648;if(s/2147483648<p)days.push(fmt(addDays(today,-i)));}
+    return{id:name+seed,name,color,days};};
+  state={habits:[mk("晨跑（演示）","#6ee7a0",42,.62),mk("背单词（演示）","#7cc7ff",7,.8),mk("早睡（演示）","#ffb86e",99,.45)]};
+  currentId=state.habits[0].id;save();render();toast("已载入虚构演示数据");
+};
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="habit-heatmap-backup.json";a.click();URL.revokeObjectURL(a.href);toast("备份已导出");
+};
+$("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const s=JSON.parse(t);
+    if(!s||!Array.isArray(s.habits)||s.habits.some(h=>!h.name||!Array.isArray(h.days)))throw new Error("bad");
+    state=s;currentId=state.habits[0]?.id||null;save();render();toast("导入成功");
+  }).catch(()=>toast("导入失败：文件格式不正确"));
+  e.target.value="";
+};
+render();
+</script>
+</body>
+</html>
