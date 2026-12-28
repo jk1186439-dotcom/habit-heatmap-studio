@@ -1,34 +1,39 @@
-# 🌱 习惯热力图 · Habit Heatmap Studio
+# Habit Heatmap Studio · 习惯热力图
 
-把坚持画成一片星图：一个免费、免注册、纯本地运行的习惯打卡热力图工具。
+Track multiple habits with a 52-week heatmap and streak statistics. Purely local, offline, no account.
 
-**在线体验**：https://jk1186439-dotcom.github.io/habit-heatmap-studio/
+**Live demo:** https://jk1186439-dotcom.github.io/habit-heatmap-studio/
 
-## 功能
+[简体中文](README.zh-CN.md)
 
-- **多习惯管理**：自定义名称与颜色，标签页切换
-- **52 周热力图**：类似代码贡献图的打卡视图，颜色越亮代表连续打卡越久；点击任意格子即可打卡 / 取消
-- **统计面板**：累计打卡、当前连续、最长连续、近 30 天完成率、本月打卡
-- **指定日期补卡**：可为今天或之前的日期切换打卡状态
-- **数据自主**：全部数据保存在浏览器 `localStorage`，不上传任何服务器；支持 JSON 导出备份与导入恢复
-- **离线可用**：单文件 `index.html`，下载后双击即可使用，无任何外部依赖
-- **移动端适配**：响应式布局，热力图可横向滑动
+## Features
 
-## 用法
+- Multiple habits
+- 52-week heatmap
+- Streak statistics
+- Import/export
+- Local-only storage
 
-1. 打开在线链接，或下载本仓库后双击 `index.html`
-2. 输入习惯名称、选个颜色，点击「添加习惯」
-3. 每天点「今天打卡」，或直接点击热力图上的日期格子
-4. 换设备前点「导出 JSON 备份」，在新设备上导入即可
+## Quick start
 
-## 演示数据说明
+Open the live demo above, or download `index.html` and open it in any modern browser. No build step, no dependencies.
 
-点击「载入演示数据」会生成三个带「（演示）」后缀的习惯，其打卡记录为程序生成的**虚构模拟数据**，仅用于预览效果，不代表任何真实个人记录，可随时清空。
+## Why this exists
 
-## 隐私
+Built as an original, local-first tool: no account, no tracking, no server, and it keeps working offline. It is maintained under a quality-first open-source standard — real functionality only, no fake buttons or fabricated statistics.
 
-本工具不收集、不上传任何数据；所有记录仅保存在你自己的浏览器中。
+## Privacy
 
-## 许可证
+Everything runs locally in your browser/terminal. No data is uploaded. Any demo data is fictional.
 
-[MIT](LICENSE)
+## Known limitations
+
+See [CHANGELOG.md](CHANGELOG.md) for the current state and planned improvements. This is a small single-purpose tool; it intentionally does not try to replace full-featured commercial products.
+
+## Contributing
+
+Issues and pull requests are welcome. Please verify core functionality by actually running it before submitting.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -37,6 +37,10 @@ button{cursor:pointer}button:hover{filter:brightness(1.15)}
 .muted{color:var(--muted);font-size:14px} .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#101828;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1} footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
 @media(max-width:560px){.card{padding:16px}input,button{padding:10px}}
+
+/* V3 accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 </style>
 <!-- silk-glass-v1 : liquid glass silk layer, default light -->
 <script>try{document.documentElement.dataset.silkTheme=localStorage.getItem('silk-theme')||'light'}catch(e){document.documentElement.dataset.silkTheme='light'}</script>
